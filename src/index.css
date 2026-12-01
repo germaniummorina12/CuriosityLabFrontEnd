@@ -1,0 +1,118 @@
+/* ---------------------------------------------------------------
+   CuriosityLab Registry — design tokens
+   Two brand colors only: ink (deep navy-charcoal) + amber (accent).
+   Neutrals are grayscale. Flat surfaces, no gradients.
+   Corners are sharp everywhere except badges, pills and small controls.
+----------------------------------------------------------------*/
+:root {
+  --ink: #182430;
+  --ink-600: #2c3b4a;
+  --ink-500: #44586a;
+  --amber: #c77d2e;
+  --amber-600: #a9671f;
+  --amber-100: #f3e3cd;
+
+  --paper: #f5f3ee;
+  --surface: #ffffff;
+  --border: #ddd8cc;
+  --border-strong: #c3bcac;
+
+  --text: #1a2026;
+  --text-muted: #686f6a;
+  --text-faint: #96968d;
+
+  --font-sans: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --radius-sm: 3px;
+  --radius-full: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--amber-100);
+}
+
+/* scrollbars kept plain/native intentionally */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
