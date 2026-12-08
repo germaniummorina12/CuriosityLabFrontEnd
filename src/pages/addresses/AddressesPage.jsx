@@ -136,39 +136,39 @@ export default function AddressesPage() {
         refreshToken={filterRefresh}
         onApply={applyFilter}
         onClear={clearFilter}
-      />
-
-      {filterSpec && (
-        <Table
-          columns={[
-            { key: 'id', label: 'Id', render: (r) => <span className="mono">{r.id ?? '—'}</span> },
-            { key: 'city', label: 'City' },
-            { key: 'street', label: 'Street' },
-            { key: 'postalCode', label: 'Postal code', render: (r) => <span className="mono">{r.postalCode}</span> },
-          ]}
-          rows={filterRows}
-          emptyTitle="No addresses matched that filter"
-          actions={(row) =>
-            row.id != null ? (
-              <>
-                <Button
-                  variant="ghost"
-                  icon="pencil"
-                  onClick={() => {
-                    setEditing(row);
-                    setPanel('edit');
-                  }}
-                >
-                  Edit
-                </Button>
-                <Button variant="ghost" icon="trash" onClick={() => setPendingDelete(row)}>
-                  Delete
-                </Button>
-              </>
-            ) : null
-          }
-        />
-      )}
+      >
+        {filterSpec && (
+          <Table
+            columns={[
+              { key: 'id', label: 'Id', render: (r) => <span className="mono">{r.id ?? '—'}</span> },
+              { key: 'city', label: 'City' },
+              { key: 'street', label: 'Street' },
+              { key: 'postalCode', label: 'Postal code', render: (r) => <span className="mono">{r.postalCode}</span> },
+            ]}
+            rows={filterRows}
+            emptyTitle="No addresses matched that filter"
+            actions={(row) =>
+              row.id != null ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    icon="pencil"
+                    onClick={() => {
+                      setEditing(row);
+                      setPanel('edit');
+                    }}
+                  >
+                    Edit
+                  </Button>
+                  <Button variant="ghost" icon="trash" onClick={() => setPendingDelete(row)}>
+                    Delete
+                  </Button>
+                </>
+              ) : null
+            }
+          />
+        )}
+      </FilterBar>
 
       {addressReportSpecs.map((spec) => (
         <AutoResultTable key={spec.id} spec={spec} />

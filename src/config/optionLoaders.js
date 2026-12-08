@@ -15,17 +15,7 @@ export async function loadContactTypeOptions() {
   return types.map((t) => ({ value: t.id, label: t.name }));
 }
 
-// The role list endpoint only returns names (no id), and there's no "list all
-// roles with ids" endpoint — only a by-name search that does include one.
-// So we fetch the names, then resolve each to its id via an exact-name search.
 export async function loadRoleOptions() {
-  const names = await rolesApi.getAll();
-  const resolved = await Promise.all(
-    names.map(async (r) => {
-      const matches = await rolesApi.searchByName(r.name);
-      const exact = matches.find((m) => m.name === r.name) ?? matches[0];
-      return exact ? { value: exact.id, label: r.name } : null;
-    }),
-  );
-  return resolved.filter(Boolean);
+  const roles = await rolesApi.getAll();
+  return roles.map((r) => ({ value: r.id, label: r.name }));
 }

@@ -6,6 +6,42 @@ export const http = axios.create({
   baseURL: BASE_URL,
 });
 
+// Every endpoint now requires authentication (BaseController carries a class-level
+// [Authorize(Policy = "CookieOrBearer")]), so every request needs the JWT this app
+// stores after login. Read it fresh each time rather than caching it on the instance,
+// since AuthContext writes/clears it directly in storage.
+const AUTH_STORAGE_KEY = 'cl_auth';
+
+http.interceptors.request.use((config) => {
+  const token = readStoredToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+function readStoredToken() {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    return raw ? JSON.parse(raw).accessToken : null;
+  } catch {
+    return null;
+  }
+}
+
+// A 401 means the stored token is missing/expired. Drop it and send the user back to
+// login — a full reload so AuthContext's state starts clean from the empty storage.
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && window.location.pathname !== '/login') {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  },
+);
+
 // Normalizes whatever shape the API's error payload takes (ASP.NET
 // ProblemDetails, FluentValidation errors, or a plain string) into one
 // readable message so callers don't need to know the backend's shape.

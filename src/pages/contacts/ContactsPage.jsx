@@ -7,6 +7,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import FilterBar from '../../components/explorer/FilterBar';
 import ContactForm from './ContactForm';
 import ContactSyncPanel from './ContactSyncPanel';
+import ContactBulkUpdateForm from './ContactBulkUpdateForm';
 import { contactsApi } from '../../api/contacts';
 import { contactTypesApi } from '../../api/contactTypes';
 import { extractErrorMessage } from '../../api/client';
@@ -175,6 +176,9 @@ export default function ContactsPage() {
             <Button variant="secondary" onClick={() => setPanel('sync')}>
               Manage by user
             </Button>
+            <Button variant="secondary" onClick={() => setPanel('bulk-update')}>
+              Bulk update by user
+            </Button>
             {selectedIds.length > 0 && (
               <Button variant="secondary" icon="trash" onClick={deleteSelected}>
                 Delete {selectedIds.length} selected
@@ -192,31 +196,31 @@ export default function ContactsPage() {
         refreshToken={filterRefresh}
         onApply={applyFilter}
         onClear={clearFilter}
-      />
-
-      <Table
-        columns={columns}
-        rows={filterSpec ? filterRows : data.contacts}
-        loading={filterSpec ? false : loading}
-        emptyTitle={filterSpec ? 'No contacts match this filter' : 'No contacts yet'}
-        actions={(row) => (
-          <>
-            <Button
-              variant="ghost"
-              icon="pencil"
-              onClick={() => {
-                setEditing(row);
-                setPanel('edit');
-              }}
-            >
-              Edit
-            </Button>
-            <Button variant="ghost" icon="trash" onClick={() => setPendingDelete(row)}>
-              Delete
-            </Button>
-          </>
-        )}
-      />
+      >
+        <Table
+          columns={columns}
+          rows={filterSpec ? filterRows : data.contacts}
+          loading={filterSpec ? false : loading}
+          emptyTitle={filterSpec ? 'No contacts match this filter' : 'No contacts yet'}
+          actions={(row) => (
+            <>
+              <Button
+                variant="ghost"
+                icon="pencil"
+                onClick={() => {
+                  setEditing(row);
+                  setPanel('edit');
+                }}
+              >
+                Edit
+              </Button>
+              <Button variant="ghost" icon="trash" onClick={() => setPendingDelete(row)}>
+                Delete
+              </Button>
+            </>
+          )}
+        />
+      </FilterBar>
 
       {!filterSpec && (
       <div className="toolbar">
@@ -286,6 +290,26 @@ export default function ContactsPage() {
       <Panel open={panel === 'sync'} title="Manage contacts for a user" subtitle="Add, edit and remove in one save." onClose={closePanel} width={480}>
         {panel === 'sync' && (
           <ContactSyncPanel
+            contactTypes={contactTypes}
+            onClose={closePanel}
+            onSaved={() => {
+              closePanel();
+              load();
+              refreshFilter();
+            }}
+          />
+        )}
+      </Panel>
+
+      <Panel
+        open={panel === 'bulk-update'}
+        title="Bulk update contacts for a user"
+        subtitle="Edits existing contacts only, in one request — nothing is added or removed."
+        onClose={closePanel}
+        width={480}
+      >
+        {panel === 'bulk-update' && (
+          <ContactBulkUpdateForm
             contactTypes={contactTypes}
             onClose={closePanel}
             onSaved={() => {

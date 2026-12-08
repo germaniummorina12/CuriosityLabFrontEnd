@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Dashboard from './pages/Dashboard';
 import UsersPage from './pages/users/UsersPage';
@@ -7,18 +7,92 @@ import ContactsPage from './pages/contacts/ContactsPage';
 import AddressesPage from './pages/addresses/AddressesPage';
 import ContactTypesPage from './pages/contactTypes/ContactTypesPage';
 import EmailPage from './pages/email/EmailPage';
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import ProfilePage from './pages/profile/ProfilePage';
+import { useAuth } from './context/AuthContext';
+
+function RequireAuth({ children }) {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+  return children;
+}
+
+// Most endpoints now carry [Authorize(Roles = "Admin")] on the API side — a
+// signed-in non-admin only has access to their own user-profile/update
+// endpoints, so route them to /profile instead of a page that will just 403.
+function RequireAdmin({ children }) {
+  const { isAdmin } = useAuth();
+  return isAdmin ? children : <Navigate to="/profile" replace />;
+}
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/users" element={<UsersPage />} />
-        <Route path="/roles" element={<RolesPage />} />
-        <Route path="/contacts" element={<ContactsPage />} />
-        <Route path="/addresses" element={<AddressesPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
+        <Route
+          path="/"
+          element={
+            <RequireAdmin>
+              <Dashboard />
+            </RequireAdmin>
+          }
+        />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route
+          path="/users"
+          element={
+            <RequireAdmin>
+              <UsersPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/roles"
+          element={
+            <RequireAdmin>
+              <RolesPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/contacts"
+          element={
+            <RequireAdmin>
+              <ContactsPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/addresses"
+          element={
+            <RequireAdmin>
+              <AddressesPage />
+            </RequireAdmin>
+          }
+        />
         <Route path="/contact-types" element={<ContactTypesPage />} />
-        <Route path="/test-email" element={<EmailPage />} />
+        <Route
+          path="/test-email"
+          element={
+            <RequireAdmin>
+              <EmailPage />
+            </RequireAdmin>
+          }
+        />
       </Route>
     </Routes>
   );

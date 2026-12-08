@@ -14,7 +14,7 @@ const PAGE_SIZE = 10;
  * (create/edit/delete) to silently re-fetch the currently active filter's page,
  * so filtered results don't go stale.
  */
-export default function FilterBar({ specs, allLabel = 'All', activeSpec, resultCount, refreshToken, onApply, onClear }) {
+export default function FilterBar({ specs, allLabel = 'All', activeSpec, resultCount, refreshToken, onApply, onClear, children }) {
   const [selectedId, setSelectedId] = useState('');
   const [values, setValues] = useState({});
   const [appliedValues, setAppliedValues] = useState({});
@@ -73,52 +73,58 @@ export default function FilterBar({ specs, allLabel = 'All', activeSpec, resultC
   }
 
   return (
-    <form className="filter-bar" onSubmit={apply}>
-      <div className="filter-bar__field">
-        <label htmlFor="filter-kind">Filter</label>
-        <Select id="filter-kind" value={selectedId} onChange={(e) => selectFilter(e.target.value)}>
-          <option value="">{allLabel}</option>
-          {specs.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
-      </div>
+    <div className="filter-bar-group">
+      <form className="filter-bar" onSubmit={apply}>
+        <div className="filter-bar__field">
+          <label htmlFor="filter-kind">Filter</label>
+          <Select id="filter-kind" value={selectedId} onChange={(e) => selectFilter(e.target.value)}>
+            <option value="">{allLabel}</option>
+            {specs.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </Select>
+        </div>
 
-      {spec?.params.map((p) =>
-        p.type === 'select' ? (
-          <div className="filter-bar__field" key={p.name}>
-            <label htmlFor={`filter-${p.name}`}>{p.label}</label>
-            <AsyncSelect
-              id={`filter-${p.name}`}
-              loadOptions={p.loadOptions}
-              placeholder={`Select ${p.label.toLowerCase()}…`}
-              value={values[p.name] ?? ''}
-              onChange={(e) => setValues((v) => ({ ...v, [p.name]: e.target.value }))}
-            />
-          </div>
-        ) : (
-          <div className="filter-bar__field" key={p.name}>
-            <label htmlFor={`filter-${p.name}`}>{p.label}</label>
-            <Input
-              id={`filter-${p.name}`}
-              type={p.type || 'text'}
-              value={values[p.name] ?? ''}
-              onChange={(e) => setValues((v) => ({ ...v, [p.name]: e.target.value }))}
-            />
-          </div>
-        ),
-      )}
+        {spec?.params.map((p) =>
+          p.type === 'select' ? (
+            <div className="filter-bar__field" key={p.name}>
+              <label htmlFor={`filter-${p.name}`}>{p.label}</label>
+              <AsyncSelect
+                id={`filter-${p.name}`}
+                loadOptions={p.loadOptions}
+                placeholder={`Select ${p.label.toLowerCase()}…`}
+                value={values[p.name] ?? ''}
+                onChange={(e) => setValues((v) => ({ ...v, [p.name]: e.target.value }))}
+              />
+            </div>
+          ) : (
+            <div className="filter-bar__field" key={p.name}>
+              <label htmlFor={`filter-${p.name}`}>{p.label}</label>
+              <Input
+                id={`filter-${p.name}`}
+                type={p.type || 'text'}
+                value={values[p.name] ?? ''}
+                onChange={(e) => setValues((v) => ({ ...v, [p.name]: e.target.value }))}
+              />
+            </div>
+          ),
+        )}
 
-      {spec && (
-        <Button type="submit" variant="primary" disabled={loading || missingRequired}>
-          {loading ? 'Filtering…' : 'Apply filter'}
-        </Button>
-      )}
+        {spec && (
+          <Button type="submit" variant="primary" disabled={loading || missingRequired}>
+            {loading ? 'Filtering…' : 'Apply filter'}
+          </Button>
+        )}
+
+        {error && <p className="query-card__error">{error}</p>}
+      </form>
+
+      {children}
 
       {activeSpec && (
-        <div className="filter-bar__active">
+        <div className="filter-bar__active filter-bar__active--below">
           <span className="filter-bar__active-label">
             {activeSpec.label} · <span className="mono">{resultCount}</span>
           </span>
@@ -148,8 +154,6 @@ export default function FilterBar({ specs, allLabel = 'All', activeSpec, resultC
           </Button>
         </div>
       )}
-
-      {error && <p className="query-card__error">{error}</p>}
-    </form>
+    </div>
   );
 }

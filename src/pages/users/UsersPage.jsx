@@ -166,7 +166,11 @@ export default function UsersPage() {
 
   function handleEdit(values) {
     const id = panel.user.id;
-    const body = { id, name: values.name, age: values.age };
+    // Update.Command now also carries contacts/addresses (for adding/editing
+    // those alongside the user); this form only touches name/age, so send
+    // empty arrays — the handler leaves existing contacts/addresses untouched
+    // when none are sent, rather than clearing them.
+    const body = { id, name: values.name, age: values.age, contacts: [], addresses: [] };
     const callPromise = http.put(`/users/${id}`, body);
     closePanel();
     runThroughLifecycle(
@@ -178,12 +182,13 @@ export default function UsersPage() {
         frontendBuild: [
           'UserForm.jsx → onSubmit(values)',
           'UsersPage.jsx → handleEdit(values)',
-          `client.js → http.put('/users/${id}', { id, name, age })`,
+          `client.js → http.put('/users/${id}', { id, name, age, contacts: [], addresses: [] })`,
         ],
         backendTrace: [
           'UsersController.cs → Update(Update.Command command)',
           'Update.CommandValidator checks the name is required (FluentValidation)',
-          'Update.CommandHandler loads the user by id via EF Core',
+          'Update.CommandHandler checks the caller is this user or an Admin (ForbiddenAccessException otherwise)',
+          'Loads the user by id via EF Core; matches sent contacts/addresses by id to update, adds any with no id',
           'Sets Name, Age, UpdatedAt, then SaveChangesAsync → PostgreSQL',
         ],
         frontendReceive: [
@@ -435,31 +440,31 @@ export default function UsersPage() {
         refreshToken={filterRefresh}
         onApply={applyFilter}
         onClear={clearFilter}
-      />
-
-      <Table
-        columns={columns}
-        rows={filterSpec ? filterRows : data.users}
-        loading={filterSpec ? false : loading}
-        emptyTitle={filterSpec ? 'No users match this filter' : 'No users yet'}
-        emptyHint={filterSpec ? 'Try different filter values.' : 'Create the first one to get started.'}
-        actions={(row) => (
-          <>
-            <Button variant="ghost" icon="pencil" onClick={() => setPanel({ kind: 'edit', user: row })}>
-              Edit
-            </Button>
-            <Button variant="ghost" onClick={() => setPanel({ kind: 'roles', user: row })}>
-              Roles
-            </Button>
-            <Button variant="ghost" onClick={() => setPanel({ kind: 'profile', user: row })}>
-              Profile
-            </Button>
-            <Button variant="ghost" icon="trash" onClick={() => setPendingDelete(row)}>
-              Delete
-            </Button>
-          </>
-        )}
-      />
+      >
+        <Table
+          columns={columns}
+          rows={filterSpec ? filterRows : data.users}
+          loading={filterSpec ? false : loading}
+          emptyTitle={filterSpec ? 'No users match this filter' : 'No users yet'}
+          emptyHint={filterSpec ? 'Try different filter values.' : 'Create the first one to get started.'}
+          actions={(row) => (
+            <>
+              <Button variant="ghost" icon="pencil" onClick={() => setPanel({ kind: 'edit', user: row })}>
+                Edit
+              </Button>
+              <Button variant="ghost" onClick={() => setPanel({ kind: 'roles', user: row })}>
+                Roles
+              </Button>
+              <Button variant="ghost" onClick={() => setPanel({ kind: 'profile', user: row })}>
+                Profile
+              </Button>
+              <Button variant="ghost" icon="trash" onClick={() => setPendingDelete(row)}>
+                Delete
+              </Button>
+            </>
+          )}
+        />
+      </FilterBar>
 
       {!filterSpec && (
       <div className="toolbar">
