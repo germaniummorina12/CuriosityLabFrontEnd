@@ -73,9 +73,9 @@ export default function Sidebar() {
 
       {user && (
         <div className="sidebar__account">
-          <span className="sidebar__account-name">{user.name}</span>
+          <span className="sidebar__account-name">{user.name || user.email}</span>
           <div className="sidebar__account-roles">
-            {user.roles.map((role) => (
+            {(user.roles ?? []).map((role) => (
               <span className="badge" key={role}>
                 {role}
               </span>

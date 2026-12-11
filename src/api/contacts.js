@@ -10,7 +10,11 @@ export const contactsApi = {
   getAll: (page = 0, size = 10) =>
     http.get('/contacts/contact-types', { params: { page, size } }).then((r) => r.data),
   getById: (id) => http.get(`/contacts/read-contact/${id}`).then((r) => r.data),
-  getByUser: (userId) => http.get(`/contacts/by-user/${userId}`, { params: ALL }).then((r) => r.data.users),
+  // Despite filtering to one userId, the API still wraps the result in a paginated
+  // { total, page, size, users } envelope with 0 or 1 entries — unwrap it to the
+  // single { id, userName, contacts } object (or null) callers actually want.
+  getByUser: (userId) =>
+    http.get(`/contacts/by-user/${userId}`, { params: ALL }).then((r) => r.data.users[0] ?? null),
 
   create: (userId, body) => http.post(`/contacts/create-contact/${userId}`, { userId: Number(userId), ...body }),
   update: (id, body) => http.put(`/contacts/update-contact/${id}`, { id: Number(id), ...body }),

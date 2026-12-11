@@ -1,8 +1,22 @@
 import { http } from './client';
+import { getClaimsFromAccessToken } from '../utils/jwt';
 
 export const authApi = {
-  // Returns { id, name, roles, accessToken }.
-  login: (email, password) => http.post('/auth/login', { email, password }).then((r) => r.data),
+  // The API returns { email, result: { accessToken, refreshToken, accessTokenExpirationInMinutes, schema } } —
+  // it does not include id/name/roles directly, so we decode them from the access token's claims instead.
+  // Returns { id, name, email, roles, accessToken, refreshToken, accessTokenExpirationInMinutes }.
+  login: (email, password) =>
+    http.post('/auth/login', { email, password }).then((r) => {
+      const { accessToken, refreshToken, accessTokenExpirationInMinutes } = r.data.result;
+      const claims = getClaimsFromAccessToken(accessToken);
+      return {
+        ...claims,
+        email: claims.email ?? r.data.email,
+        accessToken,
+        refreshToken,
+        accessTokenExpirationInMinutes,
+      };
+    }),
   register: (body) => http.post('/auth/register', body),
   logout: () => http.post('/auth/logout'),
 };

@@ -13,6 +13,7 @@ import UserProfilePanel from './UserProfilePanel';
 import UpdateAgeForm from './UpdateAgeForm';
 import RestoreUserForm from './RestoreUserForm';
 import { usersApi } from '../../api/users';
+import { contactTypesApi } from '../../api/contactTypes';
 import { extractErrorMessage, http } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { userFilterSpecs } from '../../config/userFilters';
@@ -63,6 +64,11 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState([]);
   const [stats, setStats] = useState(null);
+  const [contactTypes, setContactTypes] = useState([]);
+
+  useEffect(() => {
+    contactTypesApi.getAll().catch(() => []).then(setContactTypes);
+  }, []);
 
   useEffect(() => {
     Promise.allSettled([usersApi.getAverageAge(), usersApi.getTotalUserRole()]).then(([avg, totals]) => {
@@ -166,11 +172,10 @@ export default function UsersPage() {
 
   function handleEdit(values) {
     const id = panel.user.id;
-    // Update.Command now also carries contacts/addresses (for adding/editing
-    // those alongside the user); this form only touches name/age, so send
-    // empty arrays — the handler leaves existing contacts/addresses untouched
-    // when none are sent, rather than clearing them.
-    const body = { id, name: values.name, age: values.age, contacts: [], addresses: [] };
+    // Update.Command carries contacts/addresses too — UserForm pre-loads the
+    // user's existing ones (with their real ids) and lets this edit touch them
+    // alongside name/age, matching what the API actually supports.
+    const body = { id, name: values.name, age: values.age, contacts: values.contacts, addresses: values.addresses };
     const callPromise = http.put(`/users/${id}`, body);
     closePanel();
     runThroughLifecycle(
@@ -182,7 +187,7 @@ export default function UsersPage() {
         frontendBuild: [
           'UserForm.jsx → onSubmit(values)',
           'UsersPage.jsx → handleEdit(values)',
-          `client.js → http.put('/users/${id}', { id, name, age, contacts: [], addresses: [] })`,
+          `client.js → http.put('/users/${id}', { id, name, age, contacts, addresses })`,
         ],
         backendTrace: [
           'UsersController.cs → Update(Update.Command command)',
@@ -535,11 +540,13 @@ export default function UsersPage() {
         title="Edit user"
         subtitle={panel?.user ? `#${panel.user.id} · ${panel.user.name}` : ''}
         onClose={closePanel}
+        width={520}
       >
         {panel?.kind === 'edit' && (
           <UserForm
             mode="edit"
-            initialValues={{ name: panel.user.name, age: panel.user.age ?? '' }}
+            initialValues={{ userId: panel.user.id, name: panel.user.name, age: panel.user.age ?? '' }}
+            contactTypes={contactTypes}
             onSubmit={handleEdit}
             onCancel={closePanel}
           />

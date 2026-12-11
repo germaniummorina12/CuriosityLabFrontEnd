@@ -67,6 +67,17 @@ export function extractErrorMessage(error) {
     }
   }
 
+  // ExceptionMiddleware.cs serializes its ValidationException as { message, failures },
+  // where message is always the generic "One or more validation failures occurred." —
+  // the actual per-field reasons (e.g. "Name is Required") are only in `failures`
+  // ({ fieldName: ["reason", ...] }), so check that before falling back to data.message.
+  if (data.failures && typeof data.failures === 'object') {
+    const messages = Object.values(data.failures).flat();
+    if (messages.length > 0) {
+      return messages.join(' ');
+    }
+  }
+
   if (data.title) {
     return data.title;
   }
