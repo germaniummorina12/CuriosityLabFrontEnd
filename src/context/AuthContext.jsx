@@ -16,8 +16,8 @@ function readStored() {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readStored);
 
-  const login = useCallback(async (email, password) => {
-    const result = await authApi.login(email, password);
+  const login = useCallback(async (email, password, captchaToken) => {
+    const result = await authApi.login(email, password, captchaToken);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     setSession(result);
     return result;

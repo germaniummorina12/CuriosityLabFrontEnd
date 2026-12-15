@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Field, Input } from '../../components/ui/Field';
 import Button from '../../components/ui/Button';
+import Recaptcha from '../../components/ui/Recaptcha';
 import { extractErrorMessage } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -13,8 +14,11 @@ export default function RegisterPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY);
+  const [captchaToken, setCaptchaToken] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const recaptchaRef = useRef(null);
+  const handleCaptchaChange = useCallback((token) => setCaptchaToken(token), []);
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
@@ -26,14 +30,20 @@ export default function RegisterPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!captchaToken) {
+      setError('Please complete the captcha.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
-      await register({ ...form, age: form.age === '' ? null : Number(form.age) });
+      await register({ ...form, age: form.age === '' ? null : Number(form.age), captchaToken });
       toast.success('Account created. Sign in to continue.');
       navigate('/login', { replace: true });
     } catch (err) {
       setError(extractErrorMessage(err));
+      recaptchaRef.current?.reset();
+      setCaptchaToken('');
     } finally {
       setSubmitting(false);
     }
@@ -74,6 +84,8 @@ export default function RegisterPage() {
             <Input value={form.postalCode} onChange={set('postalCode')} required />
           </Field>
         </div>
+
+        <Recaptcha ref={recaptchaRef} onChange={handleCaptchaChange} />
 
         <div className="form-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <Link to="/login" style={{ fontSize: 13 }}>

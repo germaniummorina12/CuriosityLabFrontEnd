@@ -5,8 +5,8 @@ export const authApi = {
   // The API returns { email, result: { accessToken, refreshToken, accessTokenExpirationInMinutes, schema } } —
   // it does not include id/name/roles directly, so we decode them from the access token's claims instead.
   // Returns { id, name, email, roles, accessToken, refreshToken, accessTokenExpirationInMinutes }.
-  login: (email, password) =>
-    http.post('/auth/login', { email, password }).then((r) => {
+  login: (email, password, captchaToken) =>
+    http.post('/auth/login', { email, password, captchaToken }).then((r) => {
       const { accessToken, refreshToken, accessTokenExpirationInMinutes } = r.data.result;
       const claims = getClaimsFromAccessToken(accessToken);
       return {
