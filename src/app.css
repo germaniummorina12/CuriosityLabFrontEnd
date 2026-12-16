@@ -118,6 +118,58 @@
 .auth-card {
   width: 100%;
   max-width: 380px;
+  padding: var(--space-6);
+  box-shadow: 0 1px 2px rgba(24, 36, 48, 0.04), 0 12px 32px -16px rgba(24, 36, 48, 0.18);
+}
+
+.auth-card .field {
+  gap: 7px;
+}
+
+.auth-card .field__label {
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.auth-card .input {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  border-color: var(--border);
+  background: var(--paper);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.auth-card .input:hover {
+  border-color: var(--border-strong);
+}
+
+.auth-card .input:focus {
+  background: var(--surface);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-100);
+  outline: none;
+}
+
+.auth-card .form-grid {
+  row-gap: var(--space-4);
+  column-gap: var(--space-4);
+}
+
+.auth-section-label {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding-top: var(--space-2);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border);
+}
+
+.auth-card .form-actions {
+  margin-top: var(--space-3);
 }
 
 .sidebar__account {

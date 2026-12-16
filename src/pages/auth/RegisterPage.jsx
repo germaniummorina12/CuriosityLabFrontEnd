@@ -62,34 +62,50 @@ export default function RegisterPage() {
         {error && <p className="form-error">{error}</p>}
 
         <div className="form-grid">
-          <Field label="Name" required>
-            <Input value={form.name} onChange={set('name')} required autoFocus />
+          <div style={{ gridColumn: '1 / -1' }}>
+            <Field label="Name" required>
+              <Input value={form.name} onChange={set('name')} required autoFocus />
+            </Field>
+          </div>
+
+          <Field label="Email" required>
+            <Input type="email" value={form.email} onChange={set('email')} required />
           </Field>
           <Field label="Age" hint="Optional">
             <Input type="number" value={form.age} onChange={set('age')} min={0} />
           </Field>
-          <Field label="Email" required>
-            <Input type="email" value={form.email} onChange={set('email')} required />
-          </Field>
-          <Field label="Password" required hint="At least 8 characters">
-            <Input type="password" value={form.password} onChange={set('password')} required minLength={8} />
-          </Field>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <Field
+              label="Password"
+              required
+              hint="At least 6 characters, with upper & lower case, a number, and a symbol"
+            >
+              <Input type="password" value={form.password} onChange={set('password')} required minLength={6} />
+            </Field>
+          </div>
+
+          <span className="auth-section-label">Home address</span>
+
           <Field label="City" required>
             <Input value={form.city} onChange={set('city')} required />
           </Field>
           <Field label="Street" required>
             <Input value={form.street} onChange={set('street')} required />
           </Field>
-          <Field label="Postal code" required>
-            <Input value={form.postalCode} onChange={set('postalCode')} required />
-          </Field>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <Field label="Postal code" required>
+              <Input value={form.postalCode} onChange={set('postalCode')} required />
+            </Field>
+          </div>
         </div>
 
         <Recaptcha ref={recaptchaRef} onChange={handleCaptchaChange} />
 
         <div className="form-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/login" style={{ fontSize: 13 }}>
-            Already have an account? Sign in
+          <Link to="/login" style={{ fontSize: 13, color: 'inherit' }}>
+            Already have an account? <span style={{ color: '#2563eb', textDecoration: 'underline' }}>Sign in</span>
           </Link>
           <Button variant="primary" type="submit" disabled={submitting}>
             {submitting ? 'Creating…' : 'Create account'}
