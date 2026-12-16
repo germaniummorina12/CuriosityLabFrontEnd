@@ -12,8 +12,8 @@ export function Field({ label, hint, error, required, children, htmlFor }) {
   );
 }
 
-export function Input(props) {
-  return <input className="input" {...props} />;
+export function Input({ className = '', ...props }) {
+  return <input className={`input ${className}`.trim()} {...props} />;
 }
 
 export function Select({ children, ...props }) {

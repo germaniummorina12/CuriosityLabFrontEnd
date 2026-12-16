@@ -16,12 +16,32 @@ function readStored() {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readStored);
 
-  const login = useCallback(async (email, password, captchaToken) => {
-    const result = await authApi.login(email, password, captchaToken);
+  const persistSession = useCallback((result) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     setSession(result);
     return result;
   }, []);
+
+  // When the account has 2FA enabled, this resolves to { twoFactorRequired: true, email }
+  // instead of a session — the caller must follow up with loginWith2Fa/loginWithRecoveryCode.
+  const login = useCallback(
+    async (email, password, captchaToken) => {
+      const result = await authApi.login(email, password, captchaToken);
+      if (result.twoFactorRequired) return result;
+      return persistSession(result);
+    },
+    [persistSession],
+  );
+
+  const loginWith2Fa = useCallback(
+    async (email, code) => persistSession(await authApi.loginWith2Fa(email, code)),
+    [persistSession],
+  );
+
+  const loginWithRecoveryCode = useCallback(
+    async (email, recoveryCode) => persistSession(await authApi.loginWithRecoveryCode(email, recoveryCode)),
+    [persistSession],
+  );
 
   const register = useCallback((body) => authApi.register(body), []);
 
@@ -41,10 +61,12 @@ export function AuthProvider({ children }) {
       isAuthenticated: !!session?.accessToken,
       isAdmin: !!session?.roles?.includes('Admin'),
       login,
+      loginWith2Fa,
+      loginWithRecoveryCode,
       register,
       logout,
     }),
-    [session, login, register, logout],
+    [session, login, loginWith2Fa, loginWithRecoveryCode, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

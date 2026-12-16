@@ -3,6 +3,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import { Field, Input } from '../../components/ui/Field';
 import Button from '../../components/ui/Button';
 import UserProfilePanel from '../users/UserProfilePanel';
+import TwoFactorSection from './TwoFactorSection';
 import { usersApi } from '../../api/users';
 import { extractErrorMessage, http } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -97,6 +98,8 @@ export default function ProfilePage() {
           <UserProfilePanel key={version} userId={user.id} />
         </div>
       )}
+
+      <TwoFactorSection />
     </div>
   );
 }

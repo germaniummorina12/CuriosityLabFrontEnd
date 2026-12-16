@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function LoginPage() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, login, loginWith2Fa, loginWithRecoveryCode } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,11 +20,22 @@ export default function LoginPage() {
   const recaptchaRef = useRef(null);
   const handleCaptchaChange = useCallback((token) => setCaptchaToken(token), []);
 
+  // Set once the password step comes back with { twoFactorRequired: true, email } —
+  // switches the form to the authenticator/recovery-code step for that account.
+  const [twoFactorEmail, setTwoFactorEmail] = useState(null);
+  const [useRecoveryCode, setUseRecoveryCode] = useState(false);
+  const [code, setCode] = useState('');
+
   if (isAuthenticated) {
     return <Navigate to={location.state?.from ?? '/'} replace />;
   }
 
-  async function handleSubmit(e) {
+  function finishLogin(result) {
+    toast.success(`Welcome back, ${result.name}`);
+    navigate(location.state?.from ?? '/', { replace: true });
+  }
+
+  async function handlePasswordSubmit(e) {
     e.preventDefault();
     if (!captchaToken) {
       setError('Please complete the captcha.');
@@ -34,8 +45,11 @@ export default function LoginPage() {
     setError('');
     try {
       const result = await login(email, password, captchaToken);
-      toast.success(`Welcome back, ${result.name}`);
-      navigate(location.state?.from ?? '/', { replace: true });
+      if (result.twoFactorRequired) {
+        setTwoFactorEmail(result.email);
+      } else {
+        finishLogin(result);
+      }
     } catch (err) {
       setError(extractErrorMessage(err));
       recaptchaRef.current?.reset();
@@ -45,9 +59,87 @@ export default function LoginPage() {
     }
   }
 
+  async function handleTwoFactorSubmit(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+    try {
+      const result = useRecoveryCode
+        ? await loginWithRecoveryCode(twoFactorEmail, code)
+        : await loginWith2Fa(twoFactorEmail, code);
+      finishLogin(result);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function backToPassword() {
+    setTwoFactorEmail(null);
+    setUseRecoveryCode(false);
+    setCode('');
+    setError('');
+  }
+
+  if (twoFactorEmail) {
+    return (
+      <div className="auth-shell">
+        <form className="card stack auth-card" onSubmit={handleTwoFactorSubmit}>
+          <div>
+            <h1 style={{ fontSize: 20 }}>Two-factor verification</h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
+              {useRecoveryCode
+                ? 'Enter one of your saved recovery codes.'
+                : 'Enter the 6-digit code from your authenticator app.'}
+            </p>
+          </div>
+
+          {error && <p className="form-error">{error}</p>}
+
+          <Field label={useRecoveryCode ? 'Recovery code' : 'Authentication code'} required>
+            <Input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+              autoFocus
+              autoComplete="one-time-code"
+              inputMode={useRecoveryCode ? 'text' : 'numeric'}
+            />
+          </Field>
+
+          <div className="form-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <button
+              type="button"
+              style={{ fontSize: 13, color: 'inherit', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+              onClick={() => {
+                setUseRecoveryCode((v) => !v);
+                setCode('');
+                setError('');
+              }}
+            >
+              {useRecoveryCode ? 'Use authenticator code instead' : 'Use a recovery code instead'}
+            </button>
+            <Button variant="primary" type="submit" disabled={submitting}>
+              {submitting ? 'Verifying…' : 'Verify'}
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            style={{ fontSize: 13, color: 'var(--text-muted)', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+            onClick={backToPassword}
+          >
+            ← Back to sign in
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="auth-shell">
-      <form className="card stack auth-card" onSubmit={handleSubmit}>
+      <form className="card stack auth-card" onSubmit={handlePasswordSubmit}>
         <div>
           <h1 style={{ fontSize: 20 }}>Sign in</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
