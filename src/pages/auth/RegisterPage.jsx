@@ -38,7 +38,7 @@ export default function RegisterPage() {
     setError('');
     try {
       await register({ ...form, age: form.age === '' ? null : Number(form.age), captchaToken });
-      toast.success('Account created. Sign in to continue.');
+      toast.success('Account created. Check your email to confirm it, then sign in.');
       navigate('/login', { replace: true });
     } catch (err) {
       setError(extractErrorMessage(err));

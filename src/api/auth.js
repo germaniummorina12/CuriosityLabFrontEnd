@@ -38,6 +38,13 @@ export const authApi = {
   register: (body) => http.post('/auth/register', body),
   logout: () => http.post('/auth/logout'),
 
+  // The confirmation/reset-password emails link to {origin}/confirm?email=&token=
+  // and {origin}/reset-password?email=&token= (see ApplicationEndPoints in the API's
+  // appsettings), so these take the query-string values straight through.
+  confirmEmail: (email, token) => http.post('/auth/confirmemail', { email, token }),
+  forgotPassword: (email) => http.post('/auth/forgotpassword', { email }),
+  resetPassword: (email, token, password) => http.post('/auth/resetpassword', { email, token, password }),
+
   // Authenticator (TOTP) setup/management — all require an existing session.
   getTwoFactorStatus: () => http.get('/auth/2fa-status').then((r) => r.data),
   enable2Fa: () => http.post('/auth/enable2fa').then((r) => r.data),

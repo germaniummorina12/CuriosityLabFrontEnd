@@ -157,6 +157,10 @@ export default function LoginPage() {
           <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
 
+        <Link to="/forgot-password" style={{ fontSize: 12.5, color: 'var(--text-muted)', alignSelf: 'flex-end' }}>
+          Forgot password?
+        </Link>
+
         <Recaptcha ref={recaptchaRef} onChange={handleCaptchaChange} />
 
         <div className="form-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
